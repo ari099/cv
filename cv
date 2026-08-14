@@ -1,0 +1,73 @@
+#!/bin/bash
+
+# NAME: cv (stands for "CSV")
+# PURPOSE: Add a line to a CSV file and create if necessary to do it.
+# CREATED: 2026-08-13 09:06:16 PM
+# MODIFIED: 2026-08-13 10:17 PM
+# STATUS: v. 1: Adds a line to a CSV file (which it would've created if there was none) within the current directory...
+
+# [0] Checking arguments...
+if [[ $# -ne 1 ]]; then
+    echo "Hey! Please just enter the name of the CSV you want to add a line to."
+    echo "EX: cv [csv_filename]"
+    exit 1
+fi
+
+# [1] File existence...
+if [[ ! -f "$(pwd)/$1.csv" ]]; then csv_exists=true; else csv_exists=false; fi
+if $csv_exists; then
+    # [1-1] Create the file...
+    touch "$(pwd)/$1.csv"
+
+    # [1-2] Find out how many columns to use...
+    read -p "How many columns?: " num_cols
+    
+    # [1-3] Check if what was entered was actually a number. If not, let the user know and exit...
+    if [[ "$num_cols" =~ "^[0-9]+$" ]]; then
+        echo "Hey! Please make sure to just enter a number for the amount of columns you want."
+        exit 1
+    else
+        # [1-4] Get the column names...
+        col_string=""
+        for i in $(seq 1 "$num_cols"); do
+            read -p "Enter the column name: " col_name
+            col_string+=$col_name
+            if [[ $(($i)) -ne $(($num_cols)) ]]; then
+                col_string+=", "
+            fi
+        done
+
+        # [1-5] Get the values for the first line...
+        val_string=""
+        for i in $(seq 1 "$num_cols"); do
+            read -p "Enter the value: " col_value
+            val_string+=$col_value
+            if [[ $(($i)) -ne $(($num_cols)) ]]; then
+                val_string+=", "
+            fi
+        done
+
+        # [1-6] Add the lines to the new file...
+        echo "$col_string" >> "$(pwd)/$1.csv"
+        echo "$val_string" >> "$(pwd)/$1.csv"
+    fi
+else
+    # [1-1] Extract the first line from the file...
+    csv_first_line=$(head -n 1 "$(pwd)/$1.csv")
+
+    # [1-2] Calculate the amount of columns there are...
+    num_cols=$(echo "$csv_first_line" | awk -F ',' '{print NF; exit}')
+
+    # [1-3] Get the values for the first line...
+    val_string=""
+    for i in $(seq 1 "$num_cols"); do
+        read -p "Enter the value: " col_value
+        val_string+=$col_value
+        if [[ $(($i)) -ne $(($num_cols)) ]]; then
+            val_string+=", "
+        fi
+    done
+
+    # [1-4] Add the line to the new file...
+    echo "$val_string" >> "$(pwd)/$1.csv"
+fi
